@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>MIRU hair — 15s PR Reel</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;700;900&family=Playfair+Display:ital,wght@0,600;1,500&family=Cormorant+Garamond:ital,wght@0,500;1,400;1,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body {
+    background: #1a1614;
+    color: #fff;
+    font-family: 'Noto Sans JP', sans-serif;
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+    overflow: hidden;
+  }
+
+  /* Phone mockup */
+  .phone {
+    position: relative;
+    width: 400px; height: 812px;
+    background: #000;
+    border-radius: 48px;
+    box-shadow:
+      0 0 0 12px #2a2422,
+      0 0 0 13px #4a3f3c,
+      0 40px 100px rgba(0,0,0,.6),
+      0 20px 40px rgba(216,140,135,.15);
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .phone::before {
+    /* dynamic island */
+    content:'';
+    position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+    width: 110px; height: 32px;
+    background: #000;
+    border-radius: 20px;
+    z-index: 20;
+  }
+
+  /* Video stage */
+  .stage {
+    position: absolute; inset: 0;
+    background: #000;
+    overflow: hidden;
+  }
+  .clip {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity .4s ease;
+  }
+  .clip.on { opacity: 1; }
+
+  /* Overlays */
+  .grade {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse at 30% 20%, rgba(255,200,200,.10), transparent 50%),
+      radial-gradient(ellipse at 70% 80%, rgba(216,140,135,.14), transparent 55%),
+      linear-gradient(180deg, rgba(0,0,0,0) 55%, rgba(20,15,14,.55) 100%);
+    pointer-events: none;
+    z-index: 3;
+    mix-blend-mode: overlay;
+  }
+  .vignette {
+    position: absolute; inset: 0;
+    box-shadow: inset 0 0 120px 20px rgba(0,0,0,.35);
+    pointer-events: none;
+    z-index: 4;
+  }
+
+  /* IG UI overlays */
+  .ig-top {
+    position: absolute; top: 56px; left: 0; right: 0;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 0 18px;
+    z-index: 10;
+    color: #fff;
+    font-family: 'Noto Sans JP', sans-serif;
+  }
+  .ig-top .tab {
+    font-weight: 700; font-size: 15px;
+    letter-spacing: .02em;
+    display: flex; gap: 20px;
+    text-shadow: 0 1px 3px rgba(0,0,0,.4);
+  }
+  .ig-top .tab .active {
+    border-bottom: 2px solid #fff;
+    padding-bottom: 2px;
+  }
+  .ig-top .tab .dim { opacity: .55; }
+  .ig-top .icons { display:flex; gap:14px; font-size: 20px; }
+
+  .ig-right {
+    position: absolute; right: 12px; bottom: 130px;
+    display: flex; flex-direction: column; gap: 22px;
+    align-items: center;
+    z-index: 10;
+    color: #fff;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,.4));
+  }
+  .ig-right .item {
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    font-size: 11px; font-weight: 600;
+  }
+  .ig-right .avatar {
+    width: 46px; height: 46px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #D8B4B0, #B89BC9);
+    border: 2px solid #fff;
+    display:flex; align-items:center; justify-content:center;
+    font-family: 'Playfair Display', serif;
+    font-style: italic; font-weight: 600;
+    color:#fff; font-size: 20px;
+  }
+  .ig-right .avatar-follow {
+    position: absolute;
+    bottom: -6px;
+    width: 18px; height: 18px;
+    background: #FF3B7A;
+    border-radius: 50%;
+    color:#fff; font-size:14px; font-weight: 700; line-height: 15px;
+    display:flex; align-items:center; justify-content:center;
+    border: 2px solid #fff;
+  }
+  .ig-right .avatar-wrap { position: relative; }
+
+  .ig-bottom {
+    position: absolute; bottom: 32px; left: 0; right: 66px;
+    padding: 0 18px;
+    z-index: 10;
+    color: #fff;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,.5));
+  }
+  .ig-bottom .user {
+    display: flex; align-items: center; gap: 10px;
+    font-weight: 700; font-size: 14px;
+    margin-bottom: 8px;
+  }
+  .ig-bottom .u-avatar {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #D8B4B0, #F5EBE4);
+    border: 1.5px solid #fff;
+  }
+  .ig-bottom .u-follow {
+    margin-left: 6px;
+    border: 1.5px solid #fff;
+    padding: 3px 12px;
+    border-radius: 6px;
+    font-size: 11px; font-weight: 600;
+  }
+  .ig-bottom .caption {
+    font-size: 12px;
+    line-height: 1.45;
+    font-weight: 500;
+    max-width: 260px;
+  }
+  .ig-bottom .caption .hash { color: #cfe4ff; font-weight: 600; }
+  .ig-bottom .audio {
+    margin-top: 8px;
+    display:flex; align-items:center; gap: 6px;
+    font-size: 11px; font-weight: 500;
+    opacity: .95;
+  }
+  .ig-bottom .audio .note {
+    display:inline-block; width: 14px; height: 14px;
+    background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'><path d='M9 17V5l12-2v12'/><circle cx='6' cy='17' r='3'/><circle cx='18' cy='15' r='3'/></svg>") no-repeat center/contain;
+  }
+
+  /* Kinetic caption (焼き込みキャッチコピー) */
+  .cap-layer {
+    position: absolute; inset: 0;
+    pointer-events: none;
+    z-index: 6;
+  }
+  .cap {
+    position: absolute;
+    left: 0; right: 0;
+    opacity: 0;
+    color: #fff;
+    text-align: center;
+    line-height: 1.15;
+    filter: drop-shadow(0 3px 12px rgba(0,0,0,.55));
+    letter-spacing: -.01em;
+    padding: 0 28px;
+  }
+  .cap .sm {
+    display: block;
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 15px;
+    letter-spacing: .32em;
+    text-transform: uppercase;
+    color: #F5D5D0;
+    margin-bottom: 12px;
+    opacity: .95;
+  }
+  .cap .big {
+    font-family: 'Noto Serif JP', serif;
+    font-weight: 700;
+    font-size: 42px;
+    line-height: 1.22;
+    text-shadow: 0 2px 20px rgba(0,0,0,.45), 0 0 60px rgba(0,0,0,.2);
+  }
+  .cap .big em {
+    font-style: normal;
+    background: linear-gradient(135deg, #FFE0DC 0%, #FFB8B0 50%, #E4A9C4 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .cap .accent-line {
+    width: 40px; height: 1px;
+    background: rgba(245,213,208,.7);
+    margin: 14px auto 0;
+  }
+
+  @keyframes capIn {
+    0%   { opacity: 0; transform: translateY(24px) scale(.96); filter: blur(6px); }
+    14%  { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    86%  { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    100% { opacity: 0; transform: translateY(-16px) scale(1.02); filter: blur(4px); }
+  }
+
+  .cap1 { top: 36%; animation: capIn 4.2s ease 0.6s 1 forwards; }
+  .cap2 { top: 22%; animation: capIn 4.4s ease 5.4s 1 forwards; }
+  .cap3 { top: 34%; animation: capIn 4.4s ease 10.4s 1 forwards; }
+
+  /* Brand ender panel (bottom third overlay on Cut03) */
+  .brand-ender {
+    position: absolute; left: 20px; right: 20px; bottom: 100px;
+    z-index: 7;
+    opacity: 0;
+    text-align: center;
+    padding: 22px 20px;
+    background: rgba(20, 15, 14, 0.38);
+    backdrop-filter: blur(14px) saturate(1.3);
+    -webkit-backdrop-filter: blur(14px) saturate(1.3);
+    border: 1px solid rgba(255,255,255,.14);
+    border-radius: 16px;
+    box-shadow: 0 20px 40px rgba(0,0,0,.35);
+  }
+  .brand-ender .mark {
+    font-family: 'Playfair Display', serif;
+    font-style: italic; font-weight: 600;
+    font-size: 44px;
+    color: #fff;
+    line-height: 1;
+    letter-spacing: .01em;
+  }
+  .brand-ender .sub {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 13px;
+    color: #FFD1CC;
+    margin-top: 4px;
+    letter-spacing: .28em;
+    text-transform: uppercase;
+  }
+  .brand-ender .divider {
+    width: 40px; height: 1px;
+    background: rgba(255,255,255,.5);
+    margin: 12px auto;
+  }
+  .brand-ender .info {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    color: rgba(255,255,255,.8);
+    letter-spacing: .32em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .brand-ender .cta {
+    display: inline-block;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-weight: 700; font-size: 11.5px;
+    padding: 9px 20px;
+    background: #fff;
+    color: #4A2E3A;
+    letter-spacing: .12em;
+    border-radius: 100px;
+  }
+
+  @keyframes brandIn {
+    0%   { opacity: 0; transform: translateY(20px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+  .brand-ender.on { animation: brandIn 0.7s cubic-bezier(.2,.7,.3,1) 11.5s 1 forwards; }
+
+  /* Progress bar (IG story-style) */
+  .progress {
+    position: absolute; top: 8px; left: 8px; right: 8px;
+    height: 3px;
+    background: rgba(255,255,255,.25);
+    border-radius: 3px;
+    overflow: hidden;
+    z-index: 15;
+  }
+  .progress .fill {
+    height: 100%;
+    background: #fff;
+    width: 0%;
+  }
+
+  /* Left panel */
+  .side {
+    position: fixed;
+    top: 24px; left: 24px;
+    color: #f5e6e2;
+    font-family: 'Noto Sans JP', sans-serif;
+    max-width: 260px;
+    z-index: 100;
+  }
+  .side .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px; letter-spacing: .3em;
+    color: #C08F87;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .side .t {
+    font-family: 'Playfair Display', serif;
+    font-style: italic; font-weight: 500;
+    font-size: 28px; line-height: 1.1;
+    color: #F5E6E2;
+    margin-bottom: 4px;
+  }
+  .side .sub {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 14px;
+    color: #F5E6E2;
+    margin-bottom: 14px;
+    letter-spacing: .04em;
+  }
+  .side .meta {
+    font-size: 10px; color: #A39B95;
+    line-height: 1.7;
+    letter-spacing: .05em;
+  }
+  .side .meta b { color: #E8B4B0; font-weight: 500; }
+  .side .divider {
+    width: 30px; height: 1px;
+    background: #4a3f3c;
+    margin: 14px 0;
+  }
+  .side .copies {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 11px;
+    line-height: 1.75;
+    color: #d5c7c2;
+  }
+  .side .copies b { color: #fff; font-weight: 500; }
+
+  .controls {
+    position: fixed;
+    bottom: 24px; left: 24px;
+    display: flex; gap: 8px;
+    z-index: 100;
+  }
+  .controls button {
+    padding: 8px 14px;
+    background: #2a2422;
+    color: #f5e6e2;
+    border: 1px solid #4a3f3c;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: .15em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .controls button:hover {
+    background: #4a3f3c;
+    border-color: #C08F87;
+  }
+  .controls button.primary {
+    background: #C08F87;
+    border-color: #C08F87;
+    color: #fff;
+  }
+  .controls button.primary:hover { background: #B47870; }
+
+  .timing {
+    position: fixed;
+    bottom: 24px; right: 24px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: #A39B95;
+    letter-spacing: .15em;
+    z-index: 100;
+    text-align: right;
+  }
+  .timing b { color: #E8B4B0; font-weight: 500; }
+  .timing .cut { display: block; margin-top: 4px; color: #C08F87; }
+
+  @media (max-width: 900px) {
+    .side, .controls, .timing { position: static; margin: 12px auto; text-align: left; }
+    body { flex-direction: column; padding: 12px; overflow: auto; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="side">
+    <div class="eyebrow">Instagram Reel · 15s</div>
+    <div class="t">MIRU hair</div>
+    <div class="sub">Salon PR / Autumn 2026</div>
+    <div class="meta">
+      <b>CUT 01</b> · 0-5s — 表参道の光の中で<br>
+      <b>CUT 02</b> · 5-10s — サロンでの再生<br>
+      <b>CUT 03</b> · 10-15s — 変わった私で街へ
+    </div>
+    <div class="divider"></div>
+    <div class="copies">
+      <b>1.</b> 髪ひとつで、<br>私は今日を変えられる。<br><br>
+      <b>2.</b> 変わりたい日は、<br>ここへおいで。<br><br>
+      <b>3.</b> MIRU hair &nbsp;·&nbsp; 全国15店舗
+    </div>
+  </div>
+
+  <div class="phone">
+
+    <!-- Video stage -->
+    <div class="stage">
+      <video class="clip" id="c1" src="assets/miru_cut01.mp4" muted playsinline preload="auto"></video>
+      <video class="clip" id="c2" src="assets/miru_cut02.mp4" muted playsinline preload="auto"></video>
+      <video class="clip" id="c3" src="assets/miru_cut03.mp4" muted playsinline preload="auto"></video>
+
+      <div class="grade"></div>
+      <div class="vignette"></div>
+
+      <!-- Kinetic captions -->
+      <div class="cap-layer">
+        <div class="cap cap1">
+          <span class="sm">A New Length</span>
+          <div class="big">髪ひとつで、<br><em>今日が変わる。</em></div>
+          <div class="accent-line"></div>
+        </div>
+
+        <div class="cap cap2">
+          <span class="sm">Your Salon Moment</span>
+          <div class="big">変わりたい日は、<br><em>ここへおいで。</em></div>
+          <div class="accent-line"></div>
+        </div>
+
+        <div class="cap cap3">
+          <span class="sm">Extension Collection</span>
+          <div class="big">新しい私で、<br><em>街を歩こう。</em></div>
+        </div>
+      </div>
+
+      <!-- Brand ender panel (Cut03 overlay) -->
+      <div class="brand-ender" id="brand">
+        <div class="mark">MIRU <em style="font-style:italic;">hair</em></div>
+        <div class="sub">Extension Salon</div>
+        <div class="divider"></div>
+        <div class="info">15 stores · nationwide</div>
+        <a class="cta">プロフィールから予約 →</a>
+      </div>
+    </div>
+
+    <!-- IG UI -->
+    <div class="progress"><div class="fill" id="pfill"></div></div>
+
+    <div class="ig-top">
+      <div class="tab">
+        <span class="dim">Following</span>
+        <span class="dim">For you</span>
+        <span class="active">Reels</span>
+      </div>
+      <div class="icons">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" style="filter:drop-shadow(0 1px 2px rgba(0,0,0,.4));"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16" y2="16"/></svg>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" style="filter:drop-shadow(0 1px 2px rgba(0,0,0,.4));"><polygon points="5,3 19,12 5,21"/></svg>
+      </div>
+    </div>
+
+    <div class="ig-right">
+      <div class="avatar-wrap">
+        <div class="avatar">M</div>
+        <div class="avatar-follow">+</div>
+      </div>
+      <div class="item">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="#fff"><path d="M12 21s-7-4.5-7-11a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 6.5-7 11-7 11z"/></svg>
+        <span>18.2K</span>
+      </div>
+      <div class="item">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M21 12a9 9 0 1 1-4-7.5L21 3v6h-6"/></svg>
+        <span>942</span>
+      </div>
+      <div class="item">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>
+        <span>Share</span>
+      </div>
+      <div class="item">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+      </div>
+    </div>
+
+    <div class="ig-bottom">
+      <div class="user">
+        <div class="u-avatar"></div>
+        <span>miru.hair.official</span>
+        <span class="u-follow">Follow</span>
+      </div>
+      <div class="caption">
+        新しい私に会いに、MIRU hairへ 💇‍♀️✨<br>
+        <span class="hash">#エクステ #ロングヘア #MIRUhair #表参道美容室</span>
+      </div>
+      <div class="audio">
+        <span class="note"></span>
+        <span>miru.hair.official · Original Audio</span>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="controls">
+    <button class="primary" id="playBtn">▶ RE-PLAY</button>
+    <button id="muteBtn">🔊 SOUND</button>
+  </div>
+
+  <div class="timing">
+    <span id="tclock"><b>00:00</b> / 15:00</span>
+    <span class="cut" id="cutlabel">— · —</span>
+  </div>
+
+<script>
+(function(){
+  const c1 = document.getElementById('c1');
+  const c2 = document.getElementById('c2');
+  const c3 = document.getElementById('c3');
+  const clips = [c1, c2, c3];
+  const brand = document.getElementById('brand');
+  const pfill = document.getElementById('pfill');
+  const tclock = document.getElementById('tclock');
+  const cutlabel = document.getElementById('cutlabel');
+  const capLayer = document.querySelector('.cap-layer');
+  const brandEl = document.getElementById('brand');
+
+  const DURATION = 15;
+  let startTs = 0;
+  let raf = null;
+  let running = false;
+  let timers = [];
+
+  function clearTimers() {
+    timers.forEach(t => clearTimeout(t));
+    timers = [];
+  }
+
+  function reset() {
+    clearTimers();
+    if (raf) cancelAnimationFrame(raf);
+    clips.forEach(v => { v.pause(); v.currentTime = 0; v.classList.remove('on'); });
+    brand.classList.remove('on');
+
+    // Reset caption animations: force reflow by cloning
+    const parent = capLayer.parentNode;
+    const clone = capLayer.cloneNode(true);
+    parent.replaceChild(clone, capLayer);
+
+    // Reset brand ender animation
+    const bParent = brandEl.parentNode;
+    const bClone = brandEl.cloneNode(true);
+    bParent.replaceChild(bClone, brandEl);
+
+    pfill.style.width = '0%';
+    cutlabel.textContent = '— · —';
+  }
+
+  function play() {
+    reset();
+    // Re-grab refs since we cloned them
+    const brandRef = document.getElementById('brand');
+
+    running = true;
+    startTs = performance.now();
+
+    // Cut1: 0-5s
+    c1.classList.add('on');
+    c1.play().catch(()=>{});
+    cutlabel.textContent = 'CUT 01 · Street';
+
+    // Cut2: 5-10s
+    timers.push(setTimeout(() => {
+      if (!running) return;
+      c1.classList.remove('on');
+      c2.classList.add('on');
+      c2.play().catch(()=>{});
+      cutlabel.textContent = 'CUT 02 · Salon';
+    }, 5000));
+
+    // Cut3: 10-15s
+    timers.push(setTimeout(() => {
+      if (!running) return;
+      c2.classList.remove('on');
+      c3.classList.add('on');
+      c3.play().catch(()=>{});
+      cutlabel.textContent = 'CUT 03 · Ender';
+    }, 10000));
+
+    // End
+    timers.push(setTimeout(() => {
+      running = false;
+    }, 15000));
+
+    tick();
+  }
+
+  function tick() {
+    if (!running) return;
+    const t = (performance.now() - startTs) / 1000;
+    const clamped = Math.min(t, DURATION);
+    pfill.style.width = (clamped / DURATION * 100) + '%';
+    const s = Math.floor(clamped);
+    const cs = Math.floor((clamped * 100) % 100);
+    tclock.innerHTML = '<b>' + String(s).padStart(2,'0') + ':' + String(cs).padStart(2,'0') + '</b> / 15:00';
+    if (t < DURATION) raf = requestAnimationFrame(tick);
+    else running = false;
+  }
+
+  document.getElementById('playBtn').addEventListener('click', play);
+  document.getElementById('muteBtn').addEventListener('click', (e) => {
+    const muted = !c1.muted;
+    clips.forEach(v => v.muted = muted);
+    e.currentTarget.textContent = muted ? '🔇 SOUND' : '🔊 SOUND';
+  });
+
+  // Autoplay after all clips are ready
+  let ready = 0;
+  function markReady() {
+    ready++;
+    if (ready >= clips.length) setTimeout(play, 500);
+  }
+  clips.forEach(v => v.addEventListener('canplay', markReady, { once: true }));
+
+  // Safety: force play after 3s if canplay never fires (some browsers)
+  setTimeout(() => { if (ready < clips.length) play(); }, 3500);
+})();
+</script>
+
+</body>
+</html>
